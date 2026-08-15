@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You 💕</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rose-50: #fff5f7;
+    --rose-100: #ffe4ec;
+    --rose-200: #ffc9dc;
+    --rose-300: #ffa3c4;
+    --rose-400: #ff7aab;
+    --rose-500: #f2559a;
+    --rose-600: #d63384;
+    --gold-300: #ffd9a0;
+    --cream: #fffbf7;
+    --blush: #fde8ef;
+    --text: #4a3040;
+    --text-light: #8a6a7a;
+    --dark-rose: #3a1f30;
+    --shadow-soft: 0 8px 32px rgba(242, 85, 154, 0.14);
+    --shadow-card: 0 14px 40px rgba(214, 51, 132, 0.2);
+    --font-display: 'Cormorant Garamond', Georgia, serif;
+    --font-body: 'Nunito', system-ui, sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--font-body);
+    background: linear-gradient(160deg, var(--cream), var(--rose-50) 40%, var(--blush) 100%);
+    color: var(--text);
+    overflow-x: hidden;
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+  body.locked { overflow: hidden; height: 100vh; height: 100dvh; }
+
+  #sparkle-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+
+  .bloom { position: fixed; z-index: 0; border-radius: 50%; filter: blur(70px); opacity: 0.45; pointer-events: none; }
+  .bloom.b1 { width: 44vw; height: 44vw; top: -12%; left: -12%; background: radial-gradient(circle, #ffc2da, transparent 70%); animation: drift1 30s ease-in-out infinite; }
+  .bloom.b2 { width: 38vw; height: 38vw; bottom: -10%; right: -8%; background: radial-gradient(circle, var(--gold-300), transparent 70%); animation: drift2 36s ease-in-out infinite; }
+  .bloom.b3 { width: 30vw; height: 30vw; top: 35%; right: 8%; background: radial-gradient(circle, #ffb3c9, transparent 70%); opacity: 0.3; animation: drift3 42s ease-in-out infinite; }
+  @keyframes drift1 { 0%, 100% { transform: translate(0,0) scale(1); } 50% { transform: translate(6vw, 8vh) scale(1.15); } }
+  @keyframes drift2 { 0%, 100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-7vw, -6vh) scale(1.1); } }
+  @keyframes drift3 { 0%, 100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-5vw, 6vh) scale(0.9); } }
+
+  .float-emoji { position: fixed; font-size: 1.5rem; opacity: 0.25; animation: bob 7s ease-in-out infinite; pointer-events: none; z-index: 0; }
+  .float-emoji:nth-child(1) { top: 8%; left: 6%; }
+  .float-emoji:nth-child(2) { top: 18%; right: 8%; animation-delay: 1.4s; }
+  .float-emoji:nth-child(3) { bottom: 16%; left: 9%; animation-delay: 2.8s; }
+  .float-emoji:nth-child(4) { bottom: 28%; right: 6%; animation-delay: 4.2s; }
+  @keyframes bob { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-18px) rotate(6deg); } }
+
+  /* ===== Music toggle ===== */
+  .music-toggle {
+    position: fixed; top: 1.1rem; right: 1.1rem; z-index: 60;
+    width: 3rem; height: 3rem; border-radius: 50%;
+    border: 1px solid rgba(255, 180, 210, 0.5);
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(8px);
+    box-shadow: var(--shadow-soft);
+    font-size: 1.3rem; cursor: pointer; transition: transform 0.2s;
+  }
+  .music-toggle:hover { transform: scale(1.1); }
+  .music-toggle.paused .m-icon { opacity: 0.4; }
+  .music-toggle[hidden] { display: none; }
+
+  main { position: relative; z-index: 1; }
+  main[hidden] { display: none; }
+
+  /* ===== Hero ===== */
+  .hero { text-align: center; padding: 3.5rem 1.2rem 1.5rem; }
+  .hero-eyebrow { font-size: 0.8rem; letter-spacing: 0.32em; text-transform: uppercase; color: var(--rose-400); font-weight: 800; margin-bottom: 0.8rem; }
+  .hero h1 { font-family: var(--font-display); font-size: clamp(2.3rem, 7vw, 3.8rem); font-weight: 700; font-style: italic; color: var(--rose-600); line-height: 1.1; }
+  .hero p { max-width: 460px; margin: 0.9rem auto 0; color: var(--text-light); font-size: 1rem; }
+  .hero-heart { font-size: 1.8rem; margin-top: 0.9rem; animation: heartbeat 1.6s ease-in-out infinite; }
+  @keyframes heartbeat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.18); } 30% { transform: scale(1); } 45% { transform: scale(1.1); } }
+
+  /* ===== Photo grid ===== */
+  .photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; max-width: 1080px; margin: 0 auto; padding: 1.5rem 1.2rem 4.5rem; }
+  @media (max-width: 860px) { .photo-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 480px) { .photo-grid { grid-template-columns: 1fr; } }
+
+  .grid-card {
+    position: relative; aspect-ratio: 4 / 5; border-radius: 20px; overflow: hidden;
+    cursor: pointer; background: rgba(255, 255, 255, 0.6); box-shadow: var(--shadow-soft);
+    opacity: 0; transform: translateY(28px) scale(0.96);
+    transition: opacity 0.7s ease, transform 0.7s ease, box-shadow 0.25s ease;
+  }
+  .grid-card.visible { opacity: 1; transform: translateY(0) scale(1); }
+  .grid-card:hover { box-shadow: var(--shadow-card); }
+  .grid-card img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.5s ease; }
+  .grid-card:hover img { transform: scale(1.04); }
+
+  .fav-btn {
+    position: absolute; top: 0.55rem; right: 0.55rem;
+    width: 2.15rem; height: 2.15rem; border-radius: 50%; border: none;
+    background: rgba(255, 255, 255, 0.85); box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    backdrop-filter: blur(6px); font-size: 1rem; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.2s; z-index: 2;
+  }
+  .fav-btn:hover { transform: scale(1.12); }
+
+  .loading-state {
+    position: relative; z-index: 1; min-height: 60vh;
+    display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 0.8rem;
+  }
+  .loading-state[hidden] { display: none; }
+  .loading-state .l-icon { font-size: 2.6rem; animation: sparkle 1.4s ease-in-out infinite; filter: drop-shadow(0 0 16px rgba(242, 85, 154, 0.5)); }
+  @keyframes sparkle { 0%, 100% { transform: scale(1); opacity: 0.7; } 50% { transform: scale(1.25) rotate(8deg); opacity: 1; } }
+
+  /* ===== Lightbox ===== */
+  .lightbox {
+    position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center;
+    background: rgba(58, 31, 48, 0.86); backdrop-filter: blur(10px);
+    opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0.3s ease; padding: 1.5rem;
+  }
+  .lightbox.open { opacity: 1; visibility: visible; }
+  .lb-stage {
+    position: relative; max-width: 640px; width: 100%; border-radius: 24px; overflow: hidden;
+    box-shadow: 0 0 80px rgba(242, 85, 154, 0.3), 0 30px 70px rgba(36, 18, 32, 0.5);
+    transform: scale(0.9); transition: transform 0.3s ease;
+  }
+  .lightbox.open .lb-stage { transform: scale(1); }
+  .lb-media { position: relative; width: 100%; background: var(--dark-rose); display: flex; align-items: center; justify-content: center; min-height: 260px; }
+  .lb-media img { width: 100%; max-height: 80vh; object-fit: contain; display: block; }
+
+  .lb-fav {
+    position: absolute; bottom: 1rem; left: 50%; transform: translateX(-50%);
+    width: 2.6rem; height: 2.6rem; border-radius: 50%; border: none;
+    background: rgba(255, 255, 255, 0.12); backdrop-filter: blur(6px);
+    font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: transform 0.2s; z-index: 3;
+  }
+  .lb-fav:hover { transform: translateX(-50%) scale(1.12); }
+  .lb-close, .lb-prev, .lb-next {
+    position: absolute; border: none; background: rgba(255, 255, 255, 0.1); color: white;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    border: 1px solid rgba(255,255,255,0.15); backdrop-filter: blur(6px);
+    transition: transform 0.2s, background 0.2s;
+  }
+  .lb-close { top: 0.8rem; right: 0.8rem; width: 2.4rem; height: 2.4rem; border-radius: 50%; font-size: 1.1rem; z-index: 3; }
+  .lb-prev, .lb-next { top: 50%; transform: translateY(-50%); width: 2.7rem; height: 2.7rem; border-radius: 50%; font-size: 1.3rem; z-index: 3; }
+  .lb-prev { left: -1rem; }
+  .lb-next { right: -1rem; }
+  .lb-close:hover, .lb-prev:hover, .lb-next:hover { background: rgba(255,255,255,0.2); }
+  .lb-close:hover { transform: scale(1.1); }
+  .lb-prev:hover, .lb-next:hover { transform: translateY(-50%) scale(1.1); }
+  @media (max-width: 600px) { .lb-prev { left: 0.5rem; } .lb-next { right: 0.5rem; } }
+
+  .lb-counter {
+    position: absolute; top: 1rem; left: 1rem; z-index: 3; color: rgba(255,255,255,0.85);
+    font-size: 0.78rem; font-weight: 700; letter-spacing: 0.05em;
+    background: rgba(255,255,255,0.12); backdrop-filter: blur(6px);
+    padding: 0.3rem 0.7rem; border-radius: 999px;
+  }
+
+  .burst { position: fixed; z-index: 300; font-size: 1.5rem; pointer-events: none; animation: burstAnim 1s ease-out forwards; }
+  @keyframes burstAnim {
+    0% { opacity: 1; transform: translate(-50%, -50%) scale(0.5) translateY(0) rotate(0deg); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(1.4) translateY(-90px) rotate(30deg); }
+  }
+
+  /* ===== Lock screen ===== */
+  .lock-overlay {
+    position: fixed; inset: 0; z-index: 500; display: flex; align-items: center; justify-content: center;
+    height: 100vh; height: 100dvh;
+    padding: clamp(0.5rem, 2vh, 1.5rem); background: linear-gradient(150deg, var(--rose-100) 0%, var(--cream) 45%, var(--blush) 100%);
+    transition: opacity 0.7s ease, visibility 0.7s ease;
+  }
+  .lock-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+  .lock-card {
+    width: min(100%, 400px); max-height: 100%; text-align: center;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: clamp(0.9rem, 2.5vh, 2rem) clamp(1.1rem, 4vw, 1.8rem);
+    background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(14px); border-radius: 30px;
+    box-shadow: var(--shadow-card); border: 1px solid rgba(255, 180, 210, 0.45);
+    animation: lockPop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+    overflow-y: auto;
+  }
+  @keyframes lockPop { from { opacity: 0; transform: scale(0.9) translateY(16px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+
+  .lock-photo {
+    width: clamp(110px, 24vh, 220px); aspect-ratio: 1 / 1; margin: 0 auto clamp(0.6rem, 1.8vh, 1.1rem);
+    border-radius: 50%; overflow: hidden; border: 4px solid white; flex-shrink: 0;
+    box-shadow: 0 16px 40px rgba(242, 85, 154, 0.35); position: relative;
+  }
+  .lock-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .lock-photo::after {
+    content: ''; position: absolute; inset: 0; border-radius: 50%;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.4);
+    background: linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(58,31,48,0.35) 100%);
+    pointer-events: none;
+  }
+
+  .lock-title { font-family: var(--font-display); font-size: clamp(1.3rem, 4.5vh, 2.1rem); font-weight: 700; font-style: italic; color: var(--rose-600); margin-bottom: 0.25rem; }
+  .lock-sub { color: var(--text-light); font-size: clamp(0.72rem, 1.9vh, 0.9rem); margin-bottom: clamp(0.6rem, 1.6vh, 1.4rem); }
+
+  .pin-dots { display: flex; justify-content: center; gap: clamp(0.45rem, 1.3vh, 0.7rem); margin-bottom: clamp(0.5rem, 1.3vh, 0.9rem); }
+  .pin-dot { width: clamp(0.65rem, 1.6vh, 0.85rem); height: clamp(0.65rem, 1.6vh, 0.85rem); border-radius: 50%; border: 2px solid var(--rose-200); background: transparent; transition: background 0.15s, transform 0.15s, border-color 0.15s; }
+  .pin-dot.filled { background: var(--rose-400); border-color: var(--rose-400); transform: scale(1.15); }
+  .pin-dots.shake { animation: shakePin 0.4s ease; }
+  .pin-dots.shake .pin-dot { border-color: var(--rose-500); }
+  @keyframes shakePin {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-6px); }
+    80% { transform: translateX(6px); }
+  }
+  .lock-error { min-height: clamp(0.85rem, 1.8vh, 1.1rem); color: var(--rose-500); font-size: clamp(0.7rem, 1.7vh, 0.8rem); font-weight: 700; margin-bottom: clamp(0.5rem, 1.3vh, 0.9rem); }
+
+  .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(0.4rem, 1.3vh, 0.6rem); max-width: clamp(200px, 52vh, 240px); width: 100%; margin: 0 auto; }
+  .key-btn {
+    aspect-ratio: 1; border-radius: 50%; border: 1px solid var(--rose-100); background: white; color: var(--rose-600);
+    font-family: var(--font-body); font-size: clamp(0.95rem, 2.6vh, 1.25rem); font-weight: 700;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s, transform 0.1s, border-color 0.15s;
+  }
+  .key-btn:active { transform: scale(0.92); background: var(--rose-50); }
+  .key-btn:hover { border-color: var(--rose-300); background: var(--rose-50); }
+  .key-btn.key-empty { visibility: hidden; pointer-events: none; }
+  .key-btn.key-back { font-size: 1.05rem; }
+
+  .footer-note { text-align: center; padding: 1rem 1rem 2.5rem; color: var(--text-light); font-size: 0.85rem; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body class="locked">
+  <div class="lock-overlay" id="lock-overlay">
+    <div class="lock-card">
+      <div class="lock-photo" id="lock-photo"></div>
+      <h1 class="lock-title">Just For You</h1>
+      <p class="lock-sub">💭 hint: a special date, just for us</p>
+      <div class="pin-dots" id="pin-dots">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+      <p class="lock-error" id="lock-error"></p>
+      <div class="keypad" id="keypad">
+        <button class="key-btn" data-key="1">1</button>
+        <button class="key-btn" data-key="2">2</button>
+        <button class="key-btn" data-key="3">3</button>
+        <button class="key-btn" data-key="4">4</button>
+        <button class="key-btn" data-key="5">5</button>
+        <button class="key-btn" data-key="6">6</button>
+        <button class="key-btn" data-key="7">7</button>
+        <button class="key-btn" data-key="8">8</button>
+        <button class="key-btn" data-key="9">9</button>
+        <button class="key-btn key-empty" tabindex="-1"></button>
+        <button class="key-btn" data-key="0">0</button>
+        <button class="key-btn key-back" data-key="back" aria-label="Delete">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="sparkle-canvas"></canvas>
+  <div class="bloom b1"></div>
+  <div class="bloom b2"></div>
+  <div class="bloom b3"></div>
+  <span class="float-emoji" aria-hidden="true">💕</span>
+  <span class="float-emoji" aria-hidden="true">✨</span>
+  <span class="float-emoji" aria-hidden="true">🌸</span>
+  <span class="float-emoji" aria-hidden="true">💗</span>
+
+  <audio id="bg-music" loop preload="auto">
+    <source src="../Until I Found You.mp3" type="audio/mpeg">
+  </audio>
+  <button class="music-toggle" id="music-toggle" aria-label="Toggle music" hidden>
+    <span class="m-icon">🎵</span>
+  </button>
+
+  <main id="main-content" hidden>
+    <section class="hero">
+      <p class="hero-eyebrow">A little surprise</p>
+      <h1>For The One I Love</h1>
+      <p class="hero-heart">💗</p>
+    </section>
+
+    <div class="loading-state" id="loading-state">
+      <div class="l-icon">✨</div>
+    </div>
+    <div class="photo-grid" id="photo-grid" hidden></div>
+
+    <p class="footer-note">Made with 💗 just for you</p>
+  </main>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <div class="lb-stage">
+      <span class="lb-counter" id="lb-counter"></span>
+      <button class="lb-close" id="lb-close" aria-label="Close">✕</button>
+      <button class="lb-prev" id="lb-prev" aria-label="Previous photo">‹</button>
+      <button class="lb-next" id="lb-next" aria-label="Next photo">›</button>
+      <div class="lb-media" id="lb-media"></div>
+      <button class="lb-fav" id="lb-fav" aria-label="Favorite">🤍</button>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    // ================= Sparkle drift background =================
+    const canvas = document.getElementById('sparkle-canvas');
+    const ctx = canvas.getContext('2d');
+    let sparkles = [];
+    let cw = 0, ch = 0;
+
+    function resizeCanvas() { cw = canvas.width = window.innerWidth; ch = canvas.height = window.innerHeight; }
+    function makeSparkles() {
+      const count = Math.round((cw * ch) / 9000);
+      const palette = ['255, 200, 220', '255, 217, 160', '255, 180, 205'];
+      sparkles = Array.from({ length: count }, () => ({
+        x: Math.random() * cw, y: Math.random() * ch,
+        r: Math.random() * 2 + 0.8, baseAlpha: Math.random() * 0.35 + 0.15,
+        speed: Math.random() * 1.2 + 0.3, phase: Math.random() * Math.PI * 2,
+        drift: Math.random() * 0.05 + 0.015, color: palette[Math.floor(Math.random() * palette.length)],
+      }));
+    }
+    resizeCanvas();
+    makeSparkles();
+    window.addEventListener('resize', () => { resizeCanvas(); makeSparkles(); });
+
+    function drawSparkles(t) {
+      ctx.clearRect(0, 0, cw, ch);
+      for (const s of sparkles) {
+        s.y -= s.drift;
+        if (s.y < 0) s.y = ch;
+        const alpha = s.baseAlpha * (0.5 + 0.5 * Math.sin(t * 0.001 * s.speed + s.phase));
+        ctx.beginPath();
+        ctx.fillStyle = `rgba(${s.color}, ${alpha})`;
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      requestAnimationFrame(drawSparkles);
+    }
+    requestAnimationFrame(drawSparkles);
+
+    // ================= Config =================
+    const MAX_PHOTOS = 41;
+    const PHOTO_DIR = 'photos';
+    const FAV_KEY = 'happy-gallery-favorites';
+
+    const favs = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || '[]'));
+    function saveFavs() { localStorage.setItem(FAV_KEY, JSON.stringify([...favs])); }
+
+    const items = Array.from({ length: MAX_PHOTOS }, (_, i) => ({
+      index: i + 1,
+      src: `${PHOTO_DIR}/${i + 1}.jpg`,
+    }));
+
+    // Big photo on the lock screen
+    (() => {
+      const photoEl = document.getElementById('lock-photo');
+      const img = new Image();
+      img.src = items[0].src;
+      img.alt = '';
+      photoEl.appendChild(img);
+    })();
+
+    // ================= Photo grid =================
+    const grid = document.getElementById('photo-grid');
+
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+
+    function buildGrid() {
+      grid.innerHTML = '';
+      items.forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'grid-card';
+        card.dataset.index = item.index;
+
+        const img = document.createElement('img');
+        img.src = item.src;
+        img.alt = '';
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        card.appendChild(img);
+
+        const favBtn = document.createElement('button');
+        favBtn.className = 'fav-btn';
+        favBtn.setAttribute('aria-label', 'Favorite');
+        favBtn.textContent = favs.has(item.index) ? '💗' : '🤍';
+        favBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const has = favs.has(item.index);
+          if (has) favs.delete(item.index); else favs.add(item.index);
+          saveFavs();
+          favBtn.textContent = favs.has(item.index) ? '💗' : '🤍';
+          if (!has) burstEffect(e.clientX, e.clientY);
+        });
+        card.appendChild(favBtn);
+
+        card.addEventListener('click', () => openLightbox(item.index));
+        grid.appendChild(card);
+        revealObserver.observe(card);
+      });
+    }
+
+    // ================= Lightbox =================
+    const lightbox = document.getElementById('lightbox');
+    const lbMedia = document.getElementById('lb-media');
+    const lbFav = document.getElementById('lb-fav');
+    const lbCounter = document.getElementById('lb-counter');
+    let lbCurrentIndex = null;
+
+    function findItem(index) { return items.find((it) => it.index === index); }
+
+    function renderLightbox(index) {
+      const item = findItem(index);
+      lbMedia.innerHTML = '';
+      const img = document.createElement('img');
+      img.src = item.src;
+      img.alt = '';
+      lbMedia.appendChild(img);
+      lbCurrentIndex = index;
+      lbFav.textContent = favs.has(index) ? '💗' : '🤍';
+      lbCounter.textContent = `${index} / ${items.length}`;
+    }
+    function openLightbox(index) {
+      renderLightbox(index);
+      lightbox.classList.add('open');
+      lightbox.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeLightbox() {
+      lightbox.classList.remove('open');
+      lightbox.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    }
+    function stepLightbox(dir) {
+      const idx = items.findIndex((it) => it.index === lbCurrentIndex);
+      const next = items[(idx + dir + items.length) % items.length];
+      renderLightbox(next.index);
+    }
+
+    document.getElementById('lb-close').addEventListener('click', closeLightbox);
+    document.getElementById('lb-prev').addEventListener('click', () => stepLightbox(-1));
+    document.getElementById('lb-next').addEventListener('click', () => stepLightbox(1));
+    lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+
+    lbFav.addEventListener('click', (e) => {
+      const has = favs.has(lbCurrentIndex);
+      if (has) favs.delete(lbCurrentIndex); else favs.add(lbCurrentIndex);
+      saveFavs();
+      lbFav.textContent = favs.has(lbCurrentIndex) ? '💗' : '🤍';
+      const btn = grid.querySelector(`.grid-card[data-index="${lbCurrentIndex}"] .fav-btn`);
+      if (btn) btn.textContent = lbFav.textContent;
+      if (!has) burstEffect(e.clientX, e.clientY);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!lightbox.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') stepLightbox(-1);
+      if (e.key === 'ArrowRight') stepLightbox(1);
+    });
+
+    let touchStartX = null;
+    lbMedia.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; }, { passive: true });
+    lbMedia.addEventListener('touchend', (e) => {
+      if (touchStartX === null) return;
+      const delta = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(delta) > 40) stepLightbox(delta > 0 ? -1 : 1);
+      touchStartX = null;
+    }, { passive: true });
+
+    function burstEffect(x, y) {
+      const glyphs = ['💗', '✨', '💕', '🌸'];
+      for (let i = 0; i < 8; i++) {
+        const span = document.createElement('span');
+        span.className = 'burst';
+        span.textContent = glyphs[i % glyphs.length];
+        span.style.left = `${x + (Math.random() - 0.5) * 80}px`;
+        span.style.top = `${y + (Math.random() - 0.5) * 30}px`;
+        span.style.animationDelay = `${i * 35}ms`;
+        document.body.appendChild(span);
+        setTimeout(() => span.remove(), 1100);
+      }
+    }
+
+    // ================= Music =================
+    const bgMusic = document.getElementById('bg-music');
+    const musicToggle = document.getElementById('music-toggle');
+    let musicPlaying = false;
+
+    function startMusic() {
+      bgMusic.volume = 0.45;
+      bgMusic.play().then(() => {
+        musicPlaying = true;
+        musicToggle.classList.remove('paused');
+      }).catch(() => {
+        musicPlaying = false;
+        musicToggle.classList.add('paused');
+      });
+    }
+    musicToggle.addEventListener('click', () => {
+      if (musicPlaying) {
+        bgMusic.pause();
+        musicPlaying = false;
+        musicToggle.classList.add('paused');
+      } else {
+        bgMusic.play();
+        musicPlaying = true;
+        musicToggle.classList.remove('paused');
+      }
+    });
+
+    // ================= Init gallery =================
+    function initGallery() {
+      document.getElementById('loading-state').hidden = true;
+      grid.hidden = false;
+      buildGrid();
+    }
+
+    // ================= Password lock =================
+    const PASSCODE = '080826';
+
+    const lockOverlay = document.getElementById('lock-overlay');
+    const mainContent = document.getElementById('main-content');
+    const pinDotsWrap = document.getElementById('pin-dots');
+    const pinDots = Array.from(pinDotsWrap.querySelectorAll('.pin-dot'));
+    const lockError = document.getElementById('lock-error');
+    const keypad = document.getElementById('keypad');
+
+    let pin = '';
+
+    function renderDots() {
+      pinDots.forEach((dot, i) => dot.classList.toggle('filled', i < pin.length));
+    }
+
+    function unlockGallery() {
+      lockOverlay.classList.add('hidden');
+      mainContent.hidden = false;
+      document.body.classList.remove('locked');
+      musicToggle.hidden = false;
+      startMusic();
+      launchConfetti();
+      initGallery();
+    }
+
+    function tryUnlock() {
+      if (pin === PASSCODE) {
+        lockError.textContent = '';
+        unlockGallery();
+      } else {
+        lockError.textContent = 'Not quite, try again 💭';
+        pinDotsWrap.classList.remove('shake');
+        void pinDotsWrap.offsetWidth;
+        pinDotsWrap.classList.add('shake');
+        setTimeout(() => { pin = ''; renderDots(); }, 300);
+      }
+    }
+
+    function pressDigit(d) {
+      if (pin.length >= 6) return;
+      pin += d;
+      renderDots();
+      if (pin.length === 6) setTimeout(tryUnlock, 150);
+    }
+    function pressBackspace() {
+      pin = pin.slice(0, -1);
+      renderDots();
+    }
+
+    keypad.addEventListener('click', (e) => {
+      const btn = e.target.closest('.key-btn');
+      if (!btn || btn.classList.contains('key-empty')) return;
+      const key = btn.dataset.key;
+      if (key === 'back') pressBackspace();
+      else pressDigit(key);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (lockOverlay.classList.contains('hidden')) return;
+      if (/^[0-9]$/.test(e.key)) pressDigit(e.key);
+      else if (e.key === 'Backspace') pressBackspace();
+      else if (e.key === 'Enter') tryUnlock();
+    });
+
+    function launchConfetti() {
+      const colors = ['#f2559a', '#ffa3c4', '#ffc9dc', '#ff7aab', '#ffd9a0', '#d63384'];
+      for (let i = 0; i < 60; i++) {
+        setTimeout(() => {
+          const piece = document.createElement('div');
+          piece.style.position = 'fixed';
+          piece.style.top = '-10px';
+          piece.style.left = `${Math.random() * 100}vw`;
+          piece.style.width = `${6 + Math.random() * 8}px`;
+          piece.style.height = piece.style.width;
+          piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+          piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+          piece.style.zIndex = '999';
+          piece.style.pointerEvents = 'none';
+          piece.style.animation = `confettiFall ${2 + Math.random() * 2}s linear forwards`;
+          document.body.appendChild(piece);
+          setTimeout(() => piece.remove(), 4200);
+        }, i * 35);
+      }
+    }
+    const styleSheet = document.createElement('style');
+    styleSheet.textContent = `@keyframes confettiFall { to { transform: translateY(110vh) rotate(720deg); opacity: 0; } }`;
+    document.head.appendChild(styleSheet);
+  })();
+  </script>
+</body>
+</html>
